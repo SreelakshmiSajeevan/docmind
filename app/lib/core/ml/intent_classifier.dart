@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 
@@ -11,10 +12,10 @@ class IntentPrediction {
   final double confidence;
 
   String get displayName => switch (label) {
-        'ask_documents' => 'Question about docs',
-        'summarize' => 'Summary request',
-        _ => 'Small talk',
-      };
+    'ask_documents' => 'Question about docs',
+    'summarize' => 'Summary request',
+    _ => 'Small talk',
+  };
 }
 
 /// Word-level tokenizer. MUST match `tokenize`/`encode` in
@@ -53,20 +54,32 @@ class IntentClassifier {
   final IntentTokenizer _tokenizer;
   final List<String> _labels;
 
-  /// Returns null if the model has not been trained / bundled yet.
+  /// Why the last [load] failed, shown in Settings.
+  static String? lastError;
+
+  /// Returns null if the model is missing or the TFLite runtime failed to start.
   static Future<IntentClassifier?> load() async {
     try {
-      final meta = jsonDecode(await rootBundle.loadString(vocabAsset)) as Map<String, dynamic>;
-      final interpreter = await Interpreter.fromAsset(modelAsset, options: InterpreterOptions()..threads = 2);
+      final meta = jsonDecode(
+        await rootBundle.loadString(vocabAsset),
+      ) as Map<String, dynamic>;
+      final interpreter = await Interpreter.fromAsset(
+        modelAsset,
+        options: InterpreterOptions()..threads = 2,
+      );
       return IntentClassifier._(
         interpreter,
         IntentTokenizer(
-          vocab: (meta['vocab'] as Map<String, dynamic>).map((k, v) => MapEntry(k, v as int)),
+          vocab: (meta['vocab'] as Map<String, dynamic>).map(
+            (k, v) => MapEntry(k, v as int),
+          ),
           maxLen: meta['max_len'] as int,
         ),
         (meta['labels'] as List).cast<String>(),
       );
-    } catch (_) {
+    } catch (e) {
+      lastError = '$e';
+      debugPrint('IntentClassifier: failed to load: $e');
       return null;
     }
   }

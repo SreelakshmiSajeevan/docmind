@@ -50,10 +50,18 @@ def _safe_name(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9._ -]", "_", Path(name).name)[:120] or "document"
 
 
+def _index(svc: Services):
+    try:
+        return svc.require_index()
+    except ProviderNotConfigured as e:
+        raise HTTPException(503, str(e))
+
+
 async def _ingest(svc: Services, path: Path, *, doc_id: str, filename: str, source: str, language: Optional[str]) -> DocumentRecord:
+    index = _index(svc)
     try:
         result = await run_in_threadpool(
-            ingest_file, path, doc_id=doc_id, filename=filename, index=svc.index, settings=svc.settings
+            ingest_file, path, doc_id=doc_id, filename=filename, index=index, settings=svc.settings
         )
     except (UnsupportedFileType, ValueError) as e:
         path.unlink(missing_ok=True)
@@ -75,12 +83,13 @@ async def _ingest(svc: Services, path: Path, *, doc_id: str, filename: str, sour
 def health(svc: Services = Depends(services)):
     s = svc.settings
     return {
-        "status": "ok",
+        "status": "needs_config" if svc.config_error else "ok",
+        "config_error": svc.config_error,
         "default_provider": s.llm_provider,
         "chat_providers": s.available_chat_providers(),
         "embedding_provider": s.embedding_provider,
         "documents": len(svc.registry.all()),
-        "chunks": svc.index.count(),
+        "chunks": svc.index.count() if svc.index else 0,
     }
 
 
@@ -97,6 +106,7 @@ async def upload_document(
     language: Optional[str] = Form(None),
     svc: Services = Depends(services),
 ):
+    _index(svc)
     filename = _safe_name(file.filename or "document")
     ext = Path(filename).suffix.lower()
     if ext not in SUPPORTED_EXTENSIONS:
@@ -113,6 +123,7 @@ async def upload_document(
 
 @app.post("/api/documents/text", response_model=DocumentRecord, status_code=201)
 async def add_text_document(body: TextDocumentRequest, svc: Services = Depends(services)):
+    _index(svc)
     doc_id = uuid.uuid4().hex[:12]
     path = svc.upload_dir / f"{doc_id}.txt"
     path.write_text(body.text, encoding="utf-8")
@@ -124,10 +135,11 @@ async def add_text_document(body: TextDocumentRequest, svc: Services = Depends(s
 
 @app.delete("/api/documents/{doc_id}", status_code=204)
 def delete_document(doc_id: str, svc: Services = Depends(services)):
+    index = _index(svc)
     rec = svc.registry.remove(doc_id)
     if rec is None:
         raise HTTPException(404, "Document not found")
-    svc.index.delete_document(doc_id)
+    index.delete_document(doc_id)
     for p in svc.upload_dir.glob(f"{doc_id}.*"):
         p.unlink(missing_ok=True)
 

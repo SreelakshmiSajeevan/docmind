@@ -29,3 +29,13 @@ def test_rejects_unsupported_file(tmp_path, monkeypatch):
     with TestClient(main.app) as client:
         r = client.post("/api/documents", files={"file": ("x.exe", b"MZ", "application/octet-stream")})
         assert r.status_code == 422
+
+
+def test_starts_without_api_keys_and_explains(tmp_path, monkeypatch):
+    settings = Settings(embedding_provider="openai", openai_api_key=None, data_dir=str(tmp_path))
+    monkeypatch.setattr(main, "get_settings", lambda: settings)
+    with TestClient(main.app) as client:
+        health = client.get("/api/health").json()
+        assert health["status"] == "needs_config" and "OPENAI_API_KEY" in health["config_error"]
+        r = client.post("/api/documents/text", json={"title": "t", "text": "x"})
+        assert r.status_code == 503

@@ -2,7 +2,11 @@ import 'package:google_mlkit_language_id/google_mlkit_language_id.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
 class OcrResult {
-  const OcrResult({required this.text, required this.language, required this.blocks});
+  const OcrResult({
+    required this.text,
+    required this.language,
+    required this.blocks,
+  });
   final String text;
 
   /// BCP-47 code from ML Kit language identification, or null if undetermined.
@@ -18,15 +22,24 @@ class OcrService {
   final _languageId = LanguageIdentifier(confidenceThreshold: 0.5);
 
   Future<OcrResult> recognise(String imagePath) async {
-    final result = await _recognizer.processImage(InputImage.fromFilePath(imagePath));
+    final result = await _recognizer.processImage(
+      InputImage.fromFilePath(imagePath),
+    );
     // Keep block structure as paragraphs so the backend splitter can use it.
-    final text = result.blocks.map((b) => b.text.trim()).where((t) => t.isNotEmpty).join('\n\n');
+    final text = result.blocks
+        .map((b) => b.text.trim())
+        .where((t) => t.isNotEmpty)
+        .join('\n\n');
     String? language;
     if (text.length > 20) {
       final code = await _languageId.identifyLanguage(text);
       language = code == 'und' ? null : code;
     }
-    return OcrResult(text: text, language: language, blocks: result.blocks.length);
+    return OcrResult(
+      text: text,
+      language: language,
+      blocks: result.blocks.length,
+    );
   }
 
   Future<void> dispose() async {

@@ -103,7 +103,10 @@ def main() -> None:
     print(f"validation accuracy: {acc:.3f}")
 
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
-    converter.optimizations = [tf.lite.Optimize.DEFAULT]  # dynamic-range quantisation -> tiny model
+    # No quantisation on purpose: the hybrid-quantised kernels use op versions that
+    # older runtimes reject (tflite_flutter on iOS ships TensorFlowLiteC 2.12, which
+    # fails with "Unable to create interpreter"). Float32 is still only a few KB.
+    converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS]
     tflite = converter.convert()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

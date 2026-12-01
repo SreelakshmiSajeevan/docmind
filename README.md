@@ -122,15 +122,20 @@ docmind/
 
 ### 1. Backend
 
-Requires Python 3.10+.
+Requires **Python 3.10+**. On macOS, `python3` is often the system 3.9, which is too old. The
+easiest fix is [uv](https://docs.astral.sh/uv/), which downloads the right Python for you:
 
 ```bash
+brew install uv
 cd backend
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env          # add OPENAI_API_KEY and/or GOOGLE_API_KEY
+uv venv --python 3.12 .venv && source .venv/bin/activate
+uv pip install -r requirements.txt
+cp .env.example .env          # then add OPENAI_API_KEY and/or GOOGLE_API_KEY
 uvicorn app.main:app --host 0.0.0.0 --port 8100 --reload
 ```
+
+The server also starts without keys. `/api/health` (and the app's Settings screen) then reports
+which key is missing.
 
 Interactive API docs are at http://localhost:8100/docs.
 

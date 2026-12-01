@@ -7,14 +7,14 @@ import 'package:firebase_ai/firebase_ai.dart';
 /// documents, and the UI labels them that way.
 class FirebaseAiService {
   FirebaseAiService({String model = 'gemini-2.5-flash'})
-      : _model = FirebaseAI.googleAI().generativeModel(
-          model: model,
-          systemInstruction: Content.system(
-            'You are DocMind, a concise, friendly assistant in a document Q&A app. '
-            'You cannot see the user\'s documents in this mode; say so if they ask about them.',
-          ),
-          generationConfig: GenerationConfig(temperature: 0.4),
-        );
+    : _model = FirebaseAI.googleAI().generativeModel(
+        model: model,
+        systemInstruction: Content.system(
+          'You are DocMind, a concise, friendly assistant in a document Q&A app. '
+          'You cannot see the user\'s documents in this mode; say so if they ask about them.',
+        ),
+        generationConfig: GenerationConfig(temperature: 0.4),
+      );
 
   final GenerativeModel _model;
 

@@ -13,17 +13,21 @@ Future<void> main() async {
 
   var firebaseReady = false;
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     firebaseReady = true;
   } catch (e) {
     debugPrint('Firebase AI Logic disabled: $e');
   }
 
-  runApp(ProviderScope(
-    overrides: [
-      sharedPreferencesProvider.overrideWithValue(prefs),
-      firebaseReadyProvider.overrideWithValue(firebaseReady),
-    ],
-    child: const DocMindApp(),
-  ));
+  runApp(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        firebaseReadyProvider.overrideWithValue(firebaseReady),
+      ],
+      child: const DocMindApp(),
+    ),
+  );
 }

@@ -11,15 +11,16 @@ class DocumentInfo {
   });
 
   factory DocumentInfo.fromJson(Map<String, dynamic> j) => DocumentInfo(
-        id: j['id'] as String,
-        filename: j['filename'] as String,
-        source: j['source'] as String? ?? 'upload',
-        language: j['language'] as String?,
-        pages: j['pages'] as int? ?? 0,
-        chunks: j['chunks'] as int? ?? 0,
-        sizeBytes: j['size_bytes'] as int? ?? 0,
-        createdAt: DateTime.tryParse(j['created_at'] as String? ?? '') ?? DateTime.now(),
-      );
+    id: j['id'] as String,
+    filename: j['filename'] as String,
+    source: j['source'] as String? ?? 'upload',
+    language: j['language'] as String?,
+    pages: j['pages'] as int? ?? 0,
+    chunks: j['chunks'] as int? ?? 0,
+    sizeBytes: j['size_bytes'] as int? ?? 0,
+    createdAt:
+        DateTime.tryParse(j['created_at'] as String? ?? '') ?? DateTime.now(),
+  );
 
   final String id;
   final String filename;

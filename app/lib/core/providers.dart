@@ -7,11 +7,16 @@ import 'ml/intent_classifier.dart';
 import 'ml/ocr_service.dart';
 import 'network/api_client.dart';
 
-final sharedPreferencesProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError());
+final sharedPreferencesProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError(),
+);
 final firebaseReadyProvider = Provider<bool>((ref) => false);
 
 class SettingsController extends Notifier<AppSettings> {
-  static const _kUrl = 'base_url', _kProvider = 'provider', _kIntent = 'on_device_intent', _kFallback = 'fb_fallback';
+  static const _kUrl = 'base_url',
+      _kProvider = 'provider',
+      _kIntent = 'on_device_intent',
+      _kFallback = 'fb_fallback';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -20,7 +25,9 @@ class SettingsController extends Notifier<AppSettings> {
     final p = ref.watch(sharedPreferencesProvider);
     return AppSettings(
       baseUrl: p.getString(_kUrl) ?? AppSettings.defaultBaseUrl,
-      provider: AnswerProvider.values.asNameMap()[p.getString(_kProvider)] ?? AnswerProvider.openai,
+      provider:
+          AnswerProvider.values.asNameMap()[p.getString(_kProvider)] ??
+          AnswerProvider.openai,
       onDeviceIntent: p.getBool(_kIntent) ?? true,
       firebaseFallback: p.getBool(_kFallback) ?? true,
     );
@@ -48,11 +55,18 @@ class SettingsController extends Notifier<AppSettings> {
   }
 }
 
-final settingsProvider = NotifierProvider<SettingsController, AppSettings>(SettingsController.new);
+final settingsProvider = NotifierProvider<SettingsController, AppSettings>(
+  SettingsController.new,
+);
 
-final apiProvider = Provider<DocMindApi>((ref) => DocMindApi(ref.watch(settingsProvider.select((s) => s.baseUrl))));
+final apiProvider = Provider<DocMindApi>(
+  (ref) => DocMindApi(ref.watch(settingsProvider.select((s) => s.baseUrl))),
+);
 
-final healthProvider = FutureProvider<Map<String, dynamic>>((ref) => ref.watch(apiProvider).health(), retry: (_, _) => null);
+final healthProvider = FutureProvider<Map<String, dynamic>>(
+  (ref) => ref.watch(apiProvider).health(),
+  retry: (_, _) => null,
+);
 
 final intentClassifierProvider = FutureProvider<IntentClassifier?>((ref) async {
   final classifier = await IntentClassifier.load();

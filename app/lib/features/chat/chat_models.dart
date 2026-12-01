@@ -1,13 +1,19 @@
 class Citation {
-  const Citation({required this.n, required this.source, required this.snippet, this.page, this.docId});
+  const Citation({
+    required this.n,
+    required this.source,
+    required this.snippet,
+    this.page,
+    this.docId,
+  });
 
   factory Citation.fromJson(Map<String, dynamic> j) => Citation(
-        n: j['n'] as int,
-        source: j['source'] as String? ?? 'document',
-        page: j['page'] as int?,
-        docId: j['doc_id'] as String?,
-        snippet: j['snippet'] as String? ?? '',
-      );
+    n: j['n'] as int,
+    source: j['source'] as String? ?? 'document',
+    page: j['page'] as int?,
+    docId: j['doc_id'] as String?,
+    snippet: j['snippet'] as String? ?? '',
+  );
 
   final int n;
   final String source;
@@ -58,18 +64,17 @@ class ChatMessage {
     bool? streaming,
     String? error,
     String? note,
-  }) =>
-      ChatMessage(
-        role: role,
-        text: text ?? this.text,
-        route: route ?? this.route,
-        routeSource: routeSource ?? this.routeSource,
-        step: step ?? this.step,
-        citations: citations ?? this.citations,
-        streaming: streaming ?? this.streaming,
-        error: error ?? this.error,
-        note: note ?? this.note,
-      );
+  }) => ChatMessage(
+    role: role,
+    text: text ?? this.text,
+    route: route ?? this.route,
+    routeSource: routeSource ?? this.routeSource,
+    step: step ?? this.step,
+    citations: citations ?? this.citations,
+    streaming: streaming ?? this.streaming,
+    error: error ?? this.error,
+    note: note ?? this.note,
+  );
 }
 
 class ChatState {

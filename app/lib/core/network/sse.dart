@@ -4,7 +4,9 @@ import 'dart:convert';
 /// The backend sends one `data: {json}` line per event, separated by blank lines.
 Stream<Map<String, dynamic>> decodeSse(Stream<List<int>> bytes) async* {
   final buffer = StringBuffer();
-  await for (final line in const LineSplitter().bind(utf8.decoder.bind(bytes))) {
+  await for (final line in const LineSplitter().bind(
+    utf8.decoder.bind(bytes),
+  )) {
     if (line.startsWith('data:')) {
       buffer.write(line.substring(5).trimLeft());
     } else if (line.isEmpty && buffer.isNotEmpty) {

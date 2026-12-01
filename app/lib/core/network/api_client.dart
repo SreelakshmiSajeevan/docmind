@@ -17,30 +17,43 @@ class ApiException implements Exception {
 
 /// Thin client for the DocMind FastAPI backend.
 class DocMindApi {
-  DocMindApi(this.baseUrl, {http.Client? client}) : _client = client ?? http.Client();
+  DocMindApi(this.baseUrl, {http.Client? client})
+    : _client = client ?? http.Client();
 
   final String baseUrl;
   final http.Client _client;
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-  Future<Map<String, dynamic>> health() async =>
-      _json(await _client.get(_uri('/api/health')).timeout(const Duration(seconds: 5))) as Map<String, dynamic>;
+  Future<Map<String, dynamic>> health() async => _json(
+    await _client.get(_uri('/api/health')).timeout(const Duration(seconds: 5)),
+  ) as Map<String, dynamic>;
 
   Future<List<DocumentInfo>> listDocuments() async {
     final data = _json(await _client.get(_uri('/api/documents'))) as List;
-    return data.map((e) => DocumentInfo.fromJson(e as Map<String, dynamic>)).toList();
+    return data
+        .map((e) => DocumentInfo.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
-  Future<DocumentInfo> uploadFile({required String filename, required Uint8List bytes}) async {
+  Future<DocumentInfo> uploadFile({
+    required String filename,
+    required Uint8List bytes,
+  }) async {
     final req = http.MultipartRequest('POST', _uri('/api/documents'))
-      ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+      ..files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: filename),
+      );
     final res = await http.Response.fromStream(await _client.send(req));
     return DocumentInfo.fromJson(_json(res) as Map<String, dynamic>);
   }
 
   /// Index text recognised on device (ML Kit OCR).
-  Future<DocumentInfo> uploadText({required String title, required String text, String? language}) async {
+  Future<DocumentInfo> uploadText({
+    required String title,
+    required String text,
+    String? language,
+  }) async {
     final res = await _client.post(
       _uri('/api/documents/text'),
       headers: {'Content-Type': 'application/json'},
@@ -70,12 +83,19 @@ class DocMindApi {
         'thread_id': threadId,
         'provider': provider,
         if (docIds != null && docIds.isNotEmpty) 'doc_ids': docIds,
-        if (intent != null) 'intent_hint': {'label': intent.label, 'confidence': intent.confidence},
+        if (intent != null)
+          'intent_hint': {
+            'label': intent.label,
+            'confidence': intent.confidence,
+          },
       });
     final res = await _client.send(req);
     if (res.statusCode != 200) {
       final body = await res.stream.bytesToString();
-      throw ApiException(res.statusCode, _detail(body) ?? 'Chat failed (${res.statusCode})');
+      throw ApiException(
+        res.statusCode,
+        _detail(body) ?? 'Chat failed (${res.statusCode})',
+      );
     }
     yield* decodeSse(res.stream);
   }
@@ -84,7 +104,10 @@ class DocMindApi {
     if (res.statusCode >= 200 && res.statusCode < 300) {
       return jsonDecode(utf8.decode(res.bodyBytes));
     }
-    throw ApiException(res.statusCode, _detail(res.body) ?? 'Request failed (${res.statusCode})');
+    throw ApiException(
+      res.statusCode,
+      _detail(res.body) ?? 'Request failed (${res.statusCode})',
+    );
   }
 
   String? _detail(String body) {

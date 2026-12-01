@@ -26,11 +26,15 @@ class AppSettings {
   static String get defaultBaseUrl =>
       Platform.isAndroid ? 'http://10.0.2.2:8100' : 'http://localhost:8100';
 
-  AppSettings copyWith({String? baseUrl, AnswerProvider? provider, bool? onDeviceIntent, bool? firebaseFallback}) =>
-      AppSettings(
-        baseUrl: baseUrl ?? this.baseUrl,
-        provider: provider ?? this.provider,
-        onDeviceIntent: onDeviceIntent ?? this.onDeviceIntent,
-        firebaseFallback: firebaseFallback ?? this.firebaseFallback,
-      );
+  AppSettings copyWith({
+    String? baseUrl,
+    AnswerProvider? provider,
+    bool? onDeviceIntent,
+    bool? firebaseFallback,
+  }) => AppSettings(
+    baseUrl: baseUrl ?? this.baseUrl,
+    provider: provider ?? this.provider,
+    onDeviceIntent: onDeviceIntent ?? this.onDeviceIntent,
+    firebaseFallback: firebaseFallback ?? this.firebaseFallback,
+  );
 }

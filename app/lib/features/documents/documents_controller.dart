@@ -14,13 +14,21 @@ class DocumentsController extends AsyncNotifier<List<DocumentInfo>> {
   }
 
   Future<DocumentInfo> uploadFile(String filename, Uint8List bytes) async {
-    final doc = await ref.read(apiProvider).uploadFile(filename: filename, bytes: bytes);
+    final doc = await ref
+        .read(apiProvider)
+        .uploadFile(filename: filename, bytes: bytes);
     await refresh();
     return doc;
   }
 
-  Future<DocumentInfo> uploadText(String title, String text, String? language) async {
-    final doc = await ref.read(apiProvider).uploadText(title: title, text: text, language: language);
+  Future<DocumentInfo> uploadText(
+    String title,
+    String text,
+    String? language,
+  ) async {
+    final doc = await ref
+        .read(apiProvider)
+        .uploadText(title: title, text: text, language: language);
     await refresh();
     return doc;
   }
@@ -32,16 +40,22 @@ class DocumentsController extends AsyncNotifier<List<DocumentInfo>> {
   }
 }
 
-final documentsProvider = AsyncNotifierProvider<DocumentsController, List<DocumentInfo>>(DocumentsController.new);
+final documentsProvider =
+    AsyncNotifierProvider<DocumentsController, List<DocumentInfo>>(
+      DocumentsController.new,
+    );
 
 /// Documents the user has scoped the chat to (empty = search everything).
 class SelectedDocs extends Notifier<Set<String>> {
   @override
   Set<String> build() => {};
 
-  void toggle(String id) => state = state.contains(id) ? ({...state}..remove(id)) : {...state, id};
+  void toggle(String id) =>
+      state = state.contains(id) ? ({...state}..remove(id)) : {...state, id};
   void remove(String id) => state = {...state}..remove(id);
   void clear() => state = {};
 }
 
-final selectedDocsProvider = NotifierProvider<SelectedDocs, Set<String>>(SelectedDocs.new);
+final selectedDocsProvider = NotifierProvider<SelectedDocs, Set<String>>(
+  SelectedDocs.new,
+);
