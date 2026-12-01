@@ -1,0 +1,14 @@
+[
+  {"question": "How many days of annual leave do employees get?", "source": "employee_handbook.md", "answer_contains": ["24"]},
+  {"question": "When do carried-over leave days expire?", "source": "employee_handbook.md", "answer_contains": ["31 March"]},
+  {"question": "Is a doctor's note needed when I'm ill?", "source": "employee_handbook.md", "answer_contains": ["2"]},
+  {"question": "How often can I work from home?", "source": "employee_handbook.md", "answer_contains": ["3 days"]},
+  {"question": "What is the internet allowance?", "source": "employee_handbook.md", "answer_contains": ["40"]},
+  {"question": "Who has to approve a 700 USD expense?", "source": "employee_handbook.md", "answer_contains": ["director"]},
+  {"question": "How much can I spend on training courses each year?", "source": "employee_handbook.md", "answer_contains": ["1,000"]},
+  {"question": "How much does the Pro plan cost?", "source": "product_faq.md", "answer_contains": ["8"]},
+  {"question": "Can I get my money back on a yearly subscription?", "source": "product_faq.md", "answer_contains": ["14 days"]},
+  {"question": "What encryption is used for stored files?", "source": "product_faq.md", "answer_contains": ["AES-256"]},
+  {"question": "What is the biggest file I can upload on the free tier?", "source": "product_faq.md", "answer_contains": ["2 GB"]},
+  {"question": "How long is version history kept for teams?", "source": "product_faq.md", "answer_contains": ["180"]}
+]
